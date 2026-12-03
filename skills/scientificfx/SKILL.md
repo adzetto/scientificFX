@@ -14,7 +14,7 @@ description: >
 You (Claude) are the planner, dispatcher, reviewer and integrator. Codex and agy are the workers. Workers never decide
 the plan, never touch the final document, and nothing they make goes into the deliverable before you have opened it,
 checked the numbers and the style, and fixed or re-run it. This file is the complete playbook, written from a real
-project (a 108-page soil mechanics design report with ~100 figures, a C11 firmware package, a patent-style
+project (a 107-page soil mechanics design report with ~100 figures, a C11 firmware package, a patent-style
 specification and two independent review rounds; 28 worker runs). All prompts of that project are in
 `references/prompts/` and are the best examples of how to write new ones.
 
@@ -144,6 +144,37 @@ figure supports. Keep numbers in a numbers.tex macro file filled from results.js
 run (claim, method and software, result, evidence path). Compile; check undefined references, overfull boxes and
 float placement (placeins with [section,above] + flafter + [htbp]).
 
+### Phase 9b. Page layout pass (no white holes)
+When the content is final, check every page, not only the ones you edited. Users notice half empty pages after figures
+at once, and a strict reader counts them as sloppiness.
+1. `python scripts/page_gaps.py report/main.pdf` lists every white band taller than 60 pt (default A4, 25 mm margins;
+   set --top and --bottom for other layouts). `scripts/contact_sheet.py` gives the overview and
+   `python scripts/pick_pages.py report/main.pdf gaps.png 21 36 77` shows the flagged pages large enough to judge.
+2. Leave alone: the end of the front matter and of any part that starts a new page, the end of the document, a gap of
+   three to five lines before a heading that did not fit, and the equal top and bottom margins of a float page.
+3. Fix these. Each one happened in the reference project; the pass removed five large holes and one page.
+   - Floats piled up at a section end. With placeins [section], every figure not yet placed when the next \section
+     comes is flushed first, so a page break follows and the text page before it stays half empty. Cause: several
+     figure environments written as a block after the last paragraph. Fix: put each figure environment right after the
+     paragraph that first cites it, so LaTeX can mix the floats with the text.
+   - Hole under a figure at the page bottom. An [h] or [b] float landed at the bottom and the next heading or display
+     did not fit; with \raggedbottom the space stays under the figure. Fix: give that one figure [tp], it moves to the
+     top of the next page and the text fills the hole.
+   - A table that cannot break (tabular or tabularx in a center environment) jumps to the next page as a whole. Fix:
+     longtable with \endfirsthead, \endhead with a "(continued)" title, \endfoot with "continued on the next page" and
+     \endlastfoot. A longtable without caption still steps the table counter: add \addtocounter{table}{-1} after it.
+   - Two figures on a float page with a big hole between them: by default LaTeX stretches the space between floats
+     twice as much as the page margins. Preamble fix that keeps them together as one centred block:
+     `\makeatletter \setlength{\@fptop}{0pt plus 1fil} \setlength{\@fpsep}{\floatsep} \setlength{\@fpbot}{0pt plus 1fil} \makeatother`
+   - A long table whose last two rows spill onto a nearly empty last page: \setlength{\tabcolsep}{4pt}, \RaggedRight
+     columns and slightly rebalanced widths pulled them back (check that the widths still sum to the text width).
+   - A short page before a long table: move a short related paragraph (in the reference project, the total time of the
+     procedure) in front of the table, so the page before it is full and the table starts there.
+4. Never hide holes with \clearpage, \newpage, \vspace or \enlargethispage, and do not shrink figures below the style
+   minimum. Moving one float shifts every page after it, so after each change rebuild three times in the report folder,
+   compare the page count and the number of table of contents entries, confirm no undefined references, and run
+   page_gaps.py again until only the cases of item 2 remain.
+
 ### Phase 10. Independent reviews (the grading loop)
 Launch a strict reviewer run (RUN24_professor_review.md): read the compiled PDF and sources, act as a nitpicking
 professor plus experimental physicist, list findings with page, quote, what is wrong and the exact fix, recompute
@@ -152,8 +183,9 @@ earlier finding resolved/partly/not and adds new ones (RUN25_second_review.md). 
 grade went 71 -> 83 and the remaining items were closed by code and figure runs (RUN26 to RUN28).
 
 ### Phase 11. Close-out
-Recompile, run all checkers (text style 0, figure text 0, no undefined references), rerun code tests yourself, update
-PLAN.md status and CONTEXT.md, and report honestly what is done, what is simulated and what is still open.
+Recompile, run all checkers (text style 0, figure text 0, no undefined references), do the page layout pass of phase 9b,
+rerun code tests yourself, update PLAN.md status and CONTEXT.md, and report honestly what is done, what is simulated and
+what is still open.
 
 ## 4. Prompt library (templates)
 
@@ -251,7 +283,8 @@ says what each panel shows and the key numbers; cited in the text before it appe
 
 Report: style checker 0 (if the client bans lists/bold/dashes, also scan LaTeX code paths like \cmidrule, tikz and
 \addtocounter as allowed code); no undefined references or citations; overfull boxes > 3 pt fixed; tables fit; floats
-after their first citation; appendix order as the rubric asks; numbers macro file current; verification log complete.
+after their first citation; appendix order as the rubric asks; numbers macro file current; verification log complete;
+page_gaps.py shows no white band above about 75 pt except front matter, section ends and float page margins.
 
 Code: all tests pass when you rerun them; simulation reproduces the reference numbers; the report quotes the test
 counts you saw yourself.
@@ -271,6 +304,14 @@ counts you saw yourself.
   these.
 - Long LaTeX math or macros containing text inside $...$ cause huge overfull boxes; split equations with gathered.
 - placeins [section] alone let a float jump above its section heading; add the above option and flafter.
+- Half empty pages after figures at section ends: figure environments written as a block after the last paragraph.
+  Phase 9b has the fixes.
+- A heredoc in the Bash tool collapsed `\\` to `\` inside an inline Python edit script, so every LaTeX string in it
+  broke (the script stopped on its first assertion, nothing was written). Write edit scripts with the Write tool, use
+  raw strings, assert that each old string occurs exactly once, back up the files, then run the script file.
+- pdflatex started from the project root instead of the report folder did not find the inputs and left a truncated
+  .toc, so the next good run printed a short table of contents. Always compile inside the report folder, three times
+  after layout changes, and compare the number of table of contents entries with the previous build.
 
 ## 7. Privacy and integrity rules
 - Never put the user's name, ID, e-mail or other personal data into prompts, and tell workers not to open files that
@@ -286,6 +327,8 @@ counts you saw yourself.
 - scripts/figure_text_check.py: bold and forbidden character scan of figure PDFs (PyMuPDF).
 - scripts/style_check.py: LaTeX source check for lists, bold and dash characters outside math and code.
 - scripts/contact_sheet.py: render pages of a PDF into contact sheets to check layout.
+- scripts/page_gaps.py: list white bands on every page of the compiled report (phase 9b).
+- scripts/pick_pages.py: selected pages side by side in one PNG, to judge the flagged pages.
 - scripts/latex_overfull.py: list overfull boxes of a LaTeX log with their source files.
 - scripts/worked_numbers.py: example of a hand-number script with SymPy checks behind the report text.
 - references/STYLE_BW.md: the drawing and text standard.

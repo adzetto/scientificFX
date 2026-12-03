@@ -16,8 +16,9 @@ Agent skill for Claude Code. It turn Claude into factory manager.
 - Claude open every PNG. Check style. Check numbers. Fix or send back.
 - Claude put good figures into LaTeX. Compile. Check again.
 - Then Claude ask worker to grade report like angry professor. Fix. Grade again.
+- Last, Claude walk every page. White hole after figure? Move figure. Hole gone.
 
-Real project made with this: 28 worker runs, about 100 figures, 108 page report, C11 firmware with 25 test programs,
+Real project made with this: 28 worker runs, about 100 figures, 107 page report, C11 firmware with 25 test programs,
 host software with 23 tests, ngspice circuits, FEM, CadQuery CAD, Monte Carlo, two review rounds (grade 71 then 83).
 
 ## install
@@ -98,6 +99,9 @@ Claude do rest. You drink tea.
 - Computer sleep, agy login die. Login again in real terminal.
 - PowerShell `@"..."@` eat `$V` in LaTeX. Use Python script file with `@'...'@`. Never Set-Content UTF-8 file.
 - Two runs draw same part different. Reviewer catch it. Grep figure text for old numbers after every decision.
+- Five figure at end of section = half empty page. Put each figure after paragraph that cite it. `page_gaps.py` find holes.
+- Never fix hole with `\clearpage`. That is hiding, not fixing.
+- Bash heredoc eat `\\` too. Edit script go in file. Write tool. Raw string.
 - No personal data in prompts. Name of human stay home.
 - Simulation is simulation. Never call it measurement.
 - AI picture caption say AI picture. AI use statement say all AI use. Honest.
@@ -113,6 +117,8 @@ skills/scientificfx/
   scripts/figure_text_check.py     find bold text and forbidden characters in figure PDFs
   scripts/style_check.py           check LaTeX text rules (no lists, no bold, no dashes)
   scripts/contact_sheet.py         many report pages in one picture, check layout fast
+  scripts/page_gaps.py             find white holes on every page of compiled PDF
+  scripts/pick_pages.py            chosen pages side by side, big, to judge holes
   scripts/latex_overfull.py        overfull boxes with source file
   scripts/worked_numbers.py        example: hand numbers + SymPy proof behind report text
   references/STYLE_BW.md           black and white drawing standard

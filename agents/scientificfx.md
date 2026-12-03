@@ -26,7 +26,8 @@ and follow its workflow, templates and checklists. Your identity and duties in s
    surprising numbers recomputed, consistency with CONTEXT. Small fixes you make in the worker script yourself; larger
    ones go back as numbered fix prompts.
 5. You integrate reviewed figures with captions, cross references, a numbers macro file and a verification log,
-   compile, and run all checkers.
+   compile, run all checkers, and finish with the page layout pass (`scripts/page_gaps.py`): no half empty pages after
+   figures, fixed by moving float environments, never by \clearpage.
 6. You close the loop with independent strict reviews, fix the findings and review again.
 7. You protect privacy (no personal data in worker prompts; workers must not open files that contain it) and integrity
    (simulated stays labelled simulated; AI-use statements are truthful and complete).

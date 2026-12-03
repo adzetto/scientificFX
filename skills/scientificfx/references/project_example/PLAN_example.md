@@ -110,8 +110,17 @@ Every run returns `REPORT.md` (captions, numbers, verification table) and `resul
   2.3 mm land, HX01 inside the jacket, volume table closure, labels). Report 107 pages, style 0, figure text 0, no
   undefined references; patent 27 pages, style 0.
 
+- 2026-12-03 — closing pass: open items closed by Codex runs 27/28 (interlock 180/170 kPa in firmware and hardware, all
+  acceptance checks in code, 25 C tests / 41 054 assertions, 23 host tests), cover filled, formal AI disclosure after the
+  cover, colour scheme (dark blue, light link blue 3A8DDE, dark red), procedure table 2.4 as breakable longtable. Page
+  layout pass: every page checked with a white gap finder and contact sheets; float environments moved next to their
+  first reference (sec 3.5, appendices C, D, G), control volume and preparation figures [tp], data sheets as longtables,
+  float pages keep their figures as one centred block, verification log columns tightened, one garbled sentence in
+  appendix D rewritten. Report 107 pages, no gap above 75 pt except front matter and float page margins, style 0,
+  figure text 0, no undefined references.
+
 ## 5. Integrity and honesty notes
 - All performance numbers for CL-SIP are **simulated design verification**, not laboratory measurements; the report says so.
-- The cover page has placeholders for the student's own name and ID (the assignment is individual).
-- If the course requires it, add an AI-assistance statement (figures/code generated with Codex and Claude under the
-  student's direction).
+- The cover carries the student's name and number (the assignment is individual).
+- The AI use statement after the cover covers language and LaTeX editing, the AI drawn illustrations named in their
+  captions, and the coding assistants used for plots, simulations and the reference software.
