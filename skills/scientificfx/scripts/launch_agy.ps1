@@ -7,7 +7,9 @@ param(
     [Parameter(Mandatory = $true)][string]$Spec,
     [string]$Style = "STYLE_BW.md",
     [string]$Project = "a professional, publication grade engineering design package",
-    [string]$Model = "gemini-4-neon-xhigh",          # highest Gemini setting used in the reference project
+    [string]$Model = "gemini-4-neon-xhigh",          # the id carries the effort: neon-xhigh, carbon-high (Carbon has no
+                                                     # xhigh or max), hydrogen-xhigh; see `agy models`. Do not add
+                                                     # --effort to an id that already names a level: agy refuses it.
     [string]$Extra = ""
 )
 $ErrorActionPreference = "Continue"

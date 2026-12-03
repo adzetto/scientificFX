@@ -122,7 +122,7 @@ skills/scientificfx/
   scripts/latex_overfull.py        overfull boxes with source file
   scripts/worked_numbers.py        example: hand numbers + SymPy proof behind report text
   references/STYLE_BW.md           black and white drawing standard
-  references/prompts/runs/         all 28 real task prompts (RUN01 to RUN28)
+  references/prompts/runs/         all real task prompts (RUN01 to RUN29)
   references/prompts/resume/       resume, fix and follow up prompts
   references/project_example/      real CONTEXT.md and PLAN.md (run table, verification matrix, status log)
 agents/scientificfx.md             agent identity for Claude Code

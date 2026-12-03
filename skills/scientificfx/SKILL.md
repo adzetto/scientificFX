@@ -24,6 +24,7 @@ specification and two independent review rounds; 28 worker runs). All prompts of
 |---|---|
 | Codex worker | `codex exec --ignore-user-config --dangerously-bypass-approvals-and-sandbox -m gpt-6.2-sol -c model_reasoning_effort="ultra" --skip-git-repo-check -C <runDir> -o <last.md> "<prompt>"` |
 | Codex resume | `codex exec resume ... <session-id> "<follow-up prompt>"`; the session id is printed in the log as `session id: <uuid>` |
+| Codex effort levels | gpt-6.2-sol supports low, medium, high, xhigh, max ("maximum reasoning depth") and ultra ("maximum reasoning with automatic task delegation"). Use ultra for production runs that split into subtasks, max when the user asks for maximum effort on one careful job such as a review. The list is in `~/.codex/models_cache.json` (`supported_reasoning_levels`); the run log prints the active `reasoning effort:` |
 | Codex image generation | Codex has its own image tool; it can create raster line art when asked (used for a 9-panel application figure) |
 | Codex limits | ultra runs burn quota fast: 3 parallel runs hit the limit after ~10 to 30 min; the error says `You've hit your usage limit ... try again at HH:MM` (5 h window). The run exits 1; partial files stay on disk |
 | agy worker | `agy -p "<prompt>" --model gemini-4-neon-xhigh --dangerously-skip-permissions --print-timeout 0s` (cwd = project root) |
@@ -31,6 +32,7 @@ specification and two independent review rounds; 28 worker runs). All prompts of
 | agy login | must be done once in a NORMAL terminal (`agy`, Google login in the browser, Ctrl+C). It cannot be done through a non-interactive shell (`! agy` in Claude Code shows nothing). After the computer sleeps the token can expire: the run log shows `Waiting for authentication ... timed out` |
 | agy speed | fast: five plotted figures with verification in ~20 to 40 min |
 | Newer agy option | `/model` offers "Orchestrator: Gemini 4 Carbon (High) plans, Gemini 4 Neon (XHigh) executes" in the interactive TUI |
+| agy models and effort | `agy models` lists the ids; the effort is part of the id (gemini-4-neon-xhigh, gemini-4-carbon-high, gemini-4-hydrogen-xhigh). Carbon stops at high, so "Carbon at max effort" means `--model gemini-4-carbon-high`. The `--effort` flag conflicts with a model id that already names a level (`--model gemini-4-carbon-high conflicts with --effort=max`), and a family without that level is refused (`gemini-4-carbon has no "max" effort`). `agy usage` prints the remaining five hour and weekly quota |
 | Background shells | launch each worker with the shell tool `run_in_background: true`; you are notified on exit. Never poll; use timers (below) |
 | Timers | a background `Start-Sleep -Seconds N; "timer fired"` wakes you when a quota resets or to check runs |
 | Python env | a conda env with numpy, scipy, matplotlib, sympy, python-control, CoolProp, scikit-fem, statsmodels, uncertainties, pymupdf, lcapy, schemdraw, cadquery, pytest; ngspice console build; gcc; pdflatex |
@@ -176,6 +178,11 @@ at once, and a strict reader counts them as sloppiness.
    page_gaps.py again until only the cases of item 2 remain.
 
 ### Phase 10. Independent reviews (the grading loop)
+Personal data first. Keep the author's name and number out of the sources the workers read: put them in
+`report/personal.tex` and load it with `\InputIfFileExists{personal.tex}{}{\newcommand{\studentname}{Student Name}...}`.
+For a review, copy every source except personal.tex into a sibling folder `report_review/` (so `../figures` still
+resolves), compile it there, check with PyMuPDF that the PDF text has no name or number left, and give the workers only
+that folder. Workers that fix findings edit the copy; you diff it against report/ and port each change back yourself.
 Launch a strict reviewer run (RUN24_professor_review.md): read the compiled PDF and sources, act as a nitpicking
 professor plus experimental physicist, list findings with page, quote, what is wrong and the exact fix, recompute
 numbers, rank major/minor/cosmetic, estimate the grade against the rubric. Fix, then a second review that marks each
@@ -334,5 +341,6 @@ counts you saw yourself.
 - references/STYLE_BW.md: the drawing and text standard.
 - references/project_example/CONTEXT_example.md and PLAN_example.md: the single source of truth and the plan with run
   table, verification matrix and the full status log of the reference project.
-- references/prompts/runs/RUN01 to RUN28: every task prompt that was given to Codex or agy.
+- references/prompts/runs/RUN01 to RUN29: every task prompt that was given to Codex or agy (RUN29 is the final review
+  that ran on Codex at max effort and on agy Carbon High at the same time).
 - references/prompts/resume/: every resume, fix and follow-up prompt.
