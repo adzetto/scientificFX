@@ -189,6 +189,37 @@ numbers, rank major/minor/cosmetic, estimate the grade against the rubric. Fix, 
 earlier finding resolved/partly/not and adds new ones (RUN25_second_review.md). In the reference project the estimated
 grade went 71 -> 83 and the remaining items were closed by code and figure runs (RUN26 to RUN28).
 
+### Phase 10b. Fix waves with several accounts (parallel, no file conflicts)
+After a review round you may hold 100 to 250 findings. Fix them in waves, never in one pile.
+1. Split the review itself by page range (five parts of about 25 pages each, plus the patent or appendix part read by a
+   specialist). One reviewer per part, all at max effort, each with its own account (below). Each writes REVIEW.md and a
+   machine readable findings.json with id, severity, kind, page, file, line, quote, problem, old, new.
+2. Merge all findings.json files and split them by FILE OWNER: every source file belongs to exactly one fix worker, so no
+   two workers ever edit the same file. A script writes runs/runNN/assigned_findings.json per worker. Wave 1: each worker
+   re-verifies every finding (duplicates and wrong findings exist), fixes it in its own files, and writes two request files:
+   CROSS_REQUESTS.md (changes needed in files it does not own, as exact old and new text) and FIGURE_REQUESTS.md (figure
+   stem, script, exact change). Workers compile in their own fresh copy of the project, never in the shared folder.
+3. Wave 2: the same owners read all CROSS_REQUESTS.md files and apply those that target their files. Code requests go to one
+   code worker (build flags, all tests, reference result unchanged, new totals written to a json that you copy into the
+   report). Figure requests go to figure workers; every figure stem has exactly one owner; outputs go to the worker's own
+   out folder, never into the shared figures folder.
+4. You then check everything yourself: compile the merged tree (page count, undefined references, overfull boxes, style
+   checker), rerun the code tests, check every regenerated figure (page count, size, text checker, clipped text at the page
+   edge, old versus new side by side sheets, and look at them), copy figures into the figures folder, apply the caption
+   requests (a script that replaces the whole caption of a label and asserts that it exists once), update numbers that
+   the code or figures changed, and run the page gap pass again.
+5. Keep backups of the shared tree before each wave. Port the reviewed sources to the real report folder only after your
+   own checks, and keep the personal data file out of everything the workers can read (phase 10).
+
+#### Several Codex accounts
+Tools such as codex-switch keep one folder per account (`~/.codex-switch/profiles/<name>/auth.json`). Do not switch the
+global account while other sessions run. Instead give each worker its own `CODEX_HOME`: create a folder per account in
+the scratchpad, copy that account's auth.json into it, and launch the worker with `CODEX_HOME=<that folder>` (together
+with `--ignore-user-config`). Accounts then have separate usage windows and one account hitting its limit stops only its
+own worker. Smoke test every account first with a one word prompt at low effort. Never print or copy auth files anywhere
+else. Five accounts ran five max effort workers at the same time on one 16 GB machine; check free RAM before a sixth.
+If a run dies, resume the same session with `codex exec resume <session-id>` and the same CODEX_HOME.
+
 ### Phase 11. Close-out
 Recompile, run all checkers (text style 0, figure text 0, no undefined references), do the page layout pass of phase 9b,
 rerun code tests yourself, update PLAN.md status and CONTEXT.md, and report honestly what is done, what is simulated and
@@ -311,6 +342,21 @@ counts you saw yourself.
   these.
 - Long LaTeX math or macros containing text inside $...$ cause huge overfull boxes; split equations with gathered.
 - placeins [section] alone let a float jump above its section heading; add the above option and flafter.
+- Workers killed at the same second (exit -1, all runs): an npm update of the global Codex package replaced the files that
+  the running processes used, and afterwards the global `codex` failed with `Missing optional dependency
+  @openai/codex-win32-x64`. Do not repair the user's global install on your own. The desktop app ships a working
+  `codex.exe` (path under `C:\Program Files\WindowsApps\OpenAI.Codex_*\app\resources\`); call it directly, resume the
+  killed sessions, and tell the user. A fresh `bash` started by a script has no npm folder on PATH: export PATH inside
+  the script.
+- `Start-Process -WindowStyle Hidden` with an argument list silently started nothing in the agent shell. Launch each worker
+  as its own background shell command instead.
+- The Bash tool of the agent collapses a double backslash to a single one inside inline python heredocs, so every LaTeX
+  string with `\\` or `\l` broke. Always write edit scripts to a file with the Write tool and use raw strings.
+- A worker that reviews by page range and one that reviews by file give different findings: page range reviewers see the
+  rendered layout, file reviewers see the source. Use page ranges for review and file ownership for fixing.
+- agy answers `503 UNAVAILABLE No capacity available for model ...` when its servers are busy: this is not your quota.
+  Retry after a few minutes. `agy usage` shows the five hour and weekly remaining percentages; the weekly window can run
+  dry long before the five hour one, so give agy the small, picture heavy jobs and Codex the rest.
 - Half empty pages after figures at section ends: figure environments written as a block after the last paragraph.
   Phase 9b has the fixes.
 - A heredoc in the Bash tool collapsed `\\` to `\` inside an inline Python edit script, so every LaTeX string in it
@@ -341,6 +387,6 @@ counts you saw yourself.
 - references/STYLE_BW.md: the drawing and text standard.
 - references/project_example/CONTEXT_example.md and PLAN_example.md: the single source of truth and the plan with run
   table, verification matrix and the full status log of the reference project.
-- references/prompts/runs/RUN01 to RUN29: every task prompt that was given to Codex or agy (RUN29 is the final review
+- references/prompts/runs/RUN01 to RUN37: every task prompt that was given to Codex or agy (RUN29 is the final review
   that ran on Codex at max effort and on agy Carbon High at the same time).
 - references/prompts/resume/: every resume, fix and follow-up prompt.

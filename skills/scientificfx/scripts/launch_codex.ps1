@@ -11,7 +11,8 @@ param(
     [string]$Project = "a professional, publication grade engineering design package",
     [string]$Model = "gpt-6.2-sol",
     [string]$Effort = "ultra",                       # low, medium, high, xhigh, max, ultra (max + task delegation)
-    [string]$Extra = ""
+    [string]$Extra = "",
+    [string]$CodexHome = ""                          # separate CODEX_HOME (own account) for this run
 )
 $ErrorActionPreference = "Continue"
 $runDir = Join-Path $Root ("runs\run" + $Run)
@@ -35,6 +36,7 @@ $Extra
 $log  = Join-Path $runDir "codex_log.txt"
 $last = Join-Path $runDir "codex_last_message.md"
 "=== RUN $Run started $(Get-Date -Format o) model=$Model effort=$Effort ===" | Out-File -FilePath $log -Encoding utf8
+if ($CodexHome) { $env:CODEX_HOME = $CodexHome }
 # --ignore-user-config keeps MCP servers and heavy user settings out of the worker (less RAM, fewer surprises)
 codex exec --ignore-user-config --dangerously-bypass-approvals-and-sandbox -m $Model -c model_reasoning_effort="$Effort" --skip-git-repo-check -C $runDir -o $last $prompt *>> $log
 "=== RUN $Run finished $(Get-Date -Format o) exit=$LASTEXITCODE ===" | Out-File -FilePath $log -Append -Encoding utf8
